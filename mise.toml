@@ -1,0 +1,18 @@
+[tools]
+aws-cli = "2.28.23"
+aws-sam = { version = "latest", symlink_bins = "true" }
+
+[env]
+AWS_PROFILE = { required = true }
+AWS_REGION = { required = true }
+AWS_DEFAULT_REGION = { required = true }
+
+[tasks."aws:login"]
+description = "Log in to AWS via SSO"
+run = "aws sso login --no-browser --profile ${AWS_PROFILE}"
+
+[tasks."setup"]
+run = """
+make build
+make archive
+"""

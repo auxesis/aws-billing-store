@@ -7,3 +7,7 @@
 /internal/website/app/bundle.js
 /data
 /*.json
+
+# ignore local mise configuration
+mise.local.toml
+mise.*.local.toml
