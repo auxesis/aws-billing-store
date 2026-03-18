@@ -42,13 +42,11 @@ deploy-bucket:
 	@echo "--- deploy stack deployment-$(STAGE)-$(BRANCH)"
 	@$(DEPLOY_CMD) \
 		--no-fail-on-empty-changeset \
-		--template-file sam/app/symlink.yaml \
+		--template-file sam/app/deploy.yaml \
 		--capabilities CAPABILITY_IAM \
-		--s3-bucket $(SAM_BUCKET) \
-		--s3-prefix sam/$(GIT_HASH) \
 		--tags "environment=$(STAGE)" "branch=$(BRANCH)" "service=deployment" \
 		--stack-name deployment-$(STAGE)-$(BRANCH) \
-		--parameter-overrides AppName=deployment Stage=$(STAGE) Branch=$(BRANCH)
+		--parameter-overrides Stage=$(STAGE) Branch=$(BRANCH)
 
 .PHONY: deploy-cur-bucket
 deploy-cur-bucket:
@@ -68,17 +66,15 @@ deploy-cur-bucket:
 .PHONY: deploy-cur
 deploy-cur:
 	@echo "--- deploy stack $(APPNAME)-$(STAGE)-$(BRANCH)-cur"
-	$(eval SAM_BUCKET := $(shell aws ssm --region us-east-1 get-parameter --name '/config/$(STAGE)/$(BRANCH)/deploy_bucket' --query 'Parameter.Value' --output text))
 	$(eval CUR_BUCKET_NAME := $(shell aws ssm get-parameter --name '/config/$(STAGE)/$(BRANCH)/$(APPNAME)/report_bucket' --query 'Parameter.Value' --output text))
 	$(eval CUR_PREFIX := $(shell aws ssm get-parameter --name '/config/$(STAGE)/$(BRANCH)/$(APPNAME)/report_prefix' --query 'Parameter.Value' --output text))
 
 	@$(DEPLOY_CMD) \
 		--no-fail-on-empty-changeset \
 		--region us-east-1 \
+		--resolve-s3 \
 		--template-file sam/app/cur.yaml \
 		--capabilities CAPABILITY_IAM \
-		--s3-bucket $(SAM_BUCKET) \
-		--s3-prefix sam/$(GIT_HASH) \
 		--tags "environment=$(STAGE)" "branch=$(BRANCH)" "service=$(APPNAME)" \
 		--stack-name $(APPNAME)-$(STAGE)-$(BRANCH)-cur-$(AWS_DEFAULT_REGION) \
 		--parameter-overrides AppName=$(APPNAME) Stage=$(STAGE) Branch=$(BRANCH) \
