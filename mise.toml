@@ -16,3 +16,67 @@ run = """
 make build
 make archive
 """
+
+[tasks."delete:partitions"]
+description = "Delete the partitions stack"
+run = """
+STAGE=${STAGE:-dev} BRANCH=${BRANCH:-master}
+aws cloudformation delete-stack --stack-name aws-billing-${STAGE}-${BRANCH}-partitions
+aws cloudformation wait stack-delete-complete --stack-name aws-billing-${STAGE}-${BRANCH}-partitions
+"""
+
+[tasks."delete:athena-workspace"]
+description = "Delete the Athena workspace stack"
+run = """
+STAGE=${STAGE:-dev} BRANCH=${BRANCH:-master}
+aws cloudformation delete-stack --stack-name aws-billing-${STAGE}-${BRANCH}-athena-workspace
+aws cloudformation wait stack-delete-complete --stack-name aws-billing-${STAGE}-${BRANCH}-athena-workspace
+"""
+
+[tasks."delete:athena"]
+description = "Delete the Athena stack"
+run = """
+STAGE=${STAGE:-dev} BRANCH=${BRANCH:-master}
+aws cloudformation delete-stack --stack-name aws-billing-${STAGE}-${BRANCH}-athena
+aws cloudformation wait stack-delete-complete --stack-name aws-billing-${STAGE}-${BRANCH}-athena
+"""
+
+[tasks."delete:cur"]
+description = "Delete the CUR report definition stack (us-east-1)"
+run = """
+STAGE=${STAGE:-dev} BRANCH=${BRANCH:-master}
+aws cloudformation delete-stack --region us-east-1 --stack-name aws-billing-${STAGE}-${BRANCH}-cur-${AWS_DEFAULT_REGION}
+aws cloudformation wait --region us-east-1 stack-delete-complete --stack-name aws-billing-${STAGE}-${BRANCH}-cur-${AWS_DEFAULT_REGION}
+"""
+
+[tasks."delete:cur-bucket"]
+description = "Delete the CUR S3 bucket stack (bucket must be empty first)"
+run = """
+STAGE=${STAGE:-dev} BRANCH=${BRANCH:-master}
+aws cloudformation delete-stack --stack-name aws-billing-${STAGE}-${BRANCH}-cur-bucket
+aws cloudformation wait stack-delete-complete --stack-name aws-billing-${STAGE}-${BRANCH}-cur-bucket
+"""
+
+[tasks."delete:deploy-bucket"]
+description = "Delete the SAM deployment bucket stack (bucket must be empty first)"
+run = """
+STAGE=${STAGE:-dev} BRANCH=${BRANCH:-master}
+aws cloudformation delete-stack --stack-name deployment-${STAGE}-${BRANCH}
+aws cloudformation wait stack-delete-complete --stack-name deployment-${STAGE}-${BRANCH}
+"""
+
+[tasks."bucket:empty"]
+description = "Recursively delete all objects in an S3 bucket"
+confirm = "Are you sure you want to delete all objects in this bucket?"
+usage = '''
+arg "<bucket>" help="The S3 bucket name to empty"
+'''
+run = "aws s3 rm s3://${usage_bucket} --recursive"
+
+[tasks."delete:all"]
+description = "Delete all project stacks in dependency order (S3 buckets must be emptied first)"
+depends = ["delete:partitions", "delete:athena-workspace", "delete:athena", "delete:cur"]
+run = """
+mise run delete:cur-bucket
+mise run delete:deploy-bucket
+"""
