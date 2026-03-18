@@ -47,7 +47,7 @@ make deploy
 This will deploy the following components:
 
 1. Setup a bucket for the CUR in the region you configured via `AWS_DEFAULT_REGION`.
-2. Create a CUR in the billing service.
+2. Create a CUR in the billing service (deployed to `us-east-1`, as required by AWS).
 3. Deploy the Glue database and table used by Athena.
 4. Deploy the Athena workspace with an encrypted secure S3 bucket for artifacts.
 5. Deploy the template which manages hive symlinks and partitions in Athena when new reports arrive.
